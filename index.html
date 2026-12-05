@@ -1,0 +1,87 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PEDAL | Dashboard Preview</title>
+<style>
+:root{--bg:#f3f5ee;--card:#fff;--ink:#10231e;--green:#0f3d33;--lime:#c6f432;--mut:#5b6e67;--line:#e2e7dc;--side:#0f3d33;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1613;--card:#13241f;--ink:#eaf3ee;--green:#2fa37f;--mut:#8fa89f;--line:#223630;--side:#07100d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.app{display:flex;min-height:100vh}.side{width:220px;background:var(--side);color:#f3f5ee;padding:24px 16px;flex-shrink:0}
+.side h2{margin:0;font-size:1.4rem}.side small{opacity:.6;letter-spacing:.12em;font-size:.68rem}
+.nav{margin-top:28px;display:flex;flex-direction:column;gap:6px}
+.nav button{background:none;border:0;color:#d6efe5;text-align:left;padding:10px 12px;border-radius:10px;font-size:.95rem;cursor:pointer}
+.nav button.on{background:var(--lime);color:#10231e;font-weight:700}
+.warn{margin-top:24px;background:rgba(255,209,102,.15);color:#ffd166;padding:10px;border-radius:10px;font-size:.78rem}
+main{flex:1;padding:24px;min-width:0}
+.hero{background:linear-gradient(120deg,#0f3d33,#1b6b57);color:#fff;border-radius:22px;padding:28px 32px;margin-bottom:18px}
+.pill{background:var(--lime);color:#10231e;font-weight:700;font-size:.7rem;padding:4px 12px;border-radius:99px;letter-spacing:.08em}
+.hero h1{margin:10px 0 4px;font-size:2rem}.hero p{margin:0;color:#d6efe5}
+.grid{display:grid;gap:14px}.k4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.k2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.card h3{margin:0 0 8px;font-size:.95rem}.kpi .v{font-size:1.9rem;font-weight:700}.kpi .l{color:var(--mut);font-size:.8rem}
+.scroll{overflow-x:auto}svg{width:100%;height:auto;display:block}
+.ctl{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label{font-size:.8rem;color:var(--mut);display:block}input[type=range]{width:100%;accent-color:var(--green)}select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.res{background:#10231e;color:#fff;border-radius:20px;padding:24px;text-align:center}.res .n{font-size:3.4rem;font-weight:700;color:var(--lime);line-height:1}
+.badge{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;color:#10231e;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.bar{height:10px;border-radius:5px;background:var(--green)}.note{color:var(--mut);font-size:.78rem;margin-top:10px}
+.tree{font-family:ui-monospace,monospace;font-size:.82rem;white-space:pre;line-height:1.5}
+@media(max-width:700px){.app{flex-direction:column}.side{width:100%}.nav{flex-direction:row;flex-wrap:wrap;margin-top:12px}}
+</style></head><body><div class="app">
+<aside class="side"><h2>🚲 PEDAL</h2><small>CITY MOBILITY INTELLIGENCE</small>
+<div class="nav" id="nav"></div><div class="warn">Demo dataset active. Add UCI hour.csv for real evaluation.</div></aside>
+<main id="m"></main></div>
+<script>
+const D={"hourly": [19.5, 17.7, 17.5, 18.1, 19.1, 30.9, 62.7, 113.2, 154.7, 139.5, 96.7, 81.0, 80.2, 101.0, 113.8, 132.5, 151.8, 174.3, 164.0, 115.9, 56.8, 32.4, 20.3, 18.2], "work": [20.3, 17.6, 19.5, 18.1, 17.8, 35.2, 78.4, 150.3, 205.9, 173.0, 102.3, 59.7, 57.0, 61.7, 77.7, 109.5, 156.1, 197.7, 192.2, 138.3, 64.8, 36.4, 19.9, 16.0], "off": [17.6, 18.2, 12.4, 18.0, 22.1, 17.7, 19.0, 23.1, 39.6, 57.6, 82.6, 119.5, 142.9, 184.5, 191.5, 181.7, 143.4, 120.4, 87.0, 56.9, 37.4, 23.5, 21.2, 21.1], "wthr": {"1": 94.9, "2": 57.9, "3": 41.0, "4": 28.3}, "heat": [[19.0, 13.0, 13.0, 18.0, 20.0, 19.0, 19.0, 19.0, 40.0, 63.0, 88.0, 110.0, 140.0, 191.0, 192.0, 194.0, 153.0, 121.0, 81.0, 64.0, 37.0, 27.0, 21.0, 20.0], [21.0, 18.0, 17.0, 23.0, 19.0, 33.0, 71.0, 140.0, 200.0, 154.0, 110.0, 63.0, 65.0, 58.0, 82.0, 115.0, 158.0, 197.0, 205.0, 139.0, 68.0, 38.0, 17.0, 17.0], [21.0, 21.0, 24.0, 20.0, 15.0, 32.0, 86.0, 140.0, 212.0, 164.0, 98.0, 71.0, 57.0, 70.0, 85.0, 106.0, 147.0, 208.0, 182.0, 139.0, 67.0, 29.0, 22.0, 10.0], [18.0, 16.0, 14.0, 13.0, 17.0, 31.0, 90.0, 159.0, 205.0, 167.0, 94.0, 60.0, 67.0, 73.0, 80.0, 121.0, 173.0, 197.0, 177.0, 127.0, 65.0, 35.0, 19.0, 20.0], [17.0, 16.0, 24.0, 16.0, 18.0, 34.0, 76.0, 145.0, 206.0, 172.0, 108.0, 54.0, 53.0, 75.0, 86.0, 110.0, 165.0, 165.0, 178.0, 142.0, 49.0, 36.0, 21.0, 18.0], [26.0, 19.0, 16.0, 18.0, 20.0, 43.0, 70.0, 125.0, 201.0, 190.0, 98.0, 75.0, 68.0, 64.0, 82.0, 109.0, 147.0, 205.0, 207.0, 143.0, 64.0, 41.0, 23.0, 17.0], [15.0, 20.0, 12.0, 18.0, 25.0, 15.0, 18.0, 24.0, 38.0, 51.0, 79.0, 126.0, 141.0, 187.0, 190.0, 173.0, 127.0, 118.0, 92.0, 52.0, 41.0, 20.0, 22.0, 21.0]], "lut": {"0-1-5": [17, 19, 13, 14, 15, 16, 18, 39, 46, 51, 63, 83, 108, 114, 115, 107, 103, 97, 91, 63, 19, 13, 22, 22], "0-1-15": [16, 17, 12, 14, 17, 28, 24, 40, 51, 60, 82, 111, 154, 176, 179, 174, 156, 134, 105, 62, 35, 18, 23, 25], "0-1-25": [24, 16, 16, 20, 21, 22, 28, 36, 61, 87, 109, 154, 191, 220, 221, 215, 196, 160, 129, 79, 64, 31, 28, 35], "0-1-35": [22, 18, 18, 26, 34, 29, 36, 36, 71, 87, 136, 204, 240, 276, 282, 263, 248, 179, 141, 73, 69, 34, 36, 32], "0-2-5": [13, 13, 11, 12, 12, 14, 21, 35, 44, 42, 46, 64, 80, 85, 87, 86, 75, 63, 50, 56, 29, 14, 19, 18], "0-2-15": [14, 13, 8, 11, 13, 22, 23, 35, 45, 43, 51, 75, 94, 101, 103, 100, 88, 76, 61, 60, 33, 18, 23, 24], "0-2-25": [10, 10, 8, 12, 13, 23, 21, 23, 38, 56, 72, 93, 110, 132, 132, 125, 111, 96, 76, 67, 34, 19, 20, 29], "0-2-35": [14, 15, 13, 19, 25, 25, 25, 23, 39, 67, 92, 118, 129, 156, 160, 148, 139, 125, 100, 69, 44, 22, 27, 30], "0-3-5": [16, 16, 12, 13, 15, 17, 19, 28, 30, 26, 27, 32, 39, 46, 48, 48, 47, 45, 40, 40, 25, 17, 18, 17], "0-3-15": [18, 17, 13, 14, 15, 22, 22, 28, 28, 26, 27, 34, 44, 53, 57, 59, 59, 56, 48, 44, 28, 18, 20, 19], "0-3-25": [16, 15, 13, 13, 15, 18, 26, 30, 36, 53, 59, 67, 78, 82, 83, 87, 87, 86, 74, 67, 36, 21, 19, 24], "0-3-35": [14, 15, 13, 13, 15, 18, 27, 27, 38, 63, 70, 84, 86, 91, 92, 93, 94, 100, 90, 74, 43, 19, 25, 28], "1-1-5": [17, 20, 16, 15, 16, 21, 64, 102, 136, 116, 76, 59, 49, 51, 63, 79, 124, 135, 132, 104, 51, 35, 23, 21], "1-1-15": [16, 18, 15, 12, 15, 37, 85, 155, 195, 155, 100, 63, 60, 74, 86, 112, 164, 193, 199, 137, 83, 40, 19, 21], "1-1-25": [26, 16, 19, 26, 24, 45, 103, 192, 252, 209, 132, 78, 85, 83, 99, 132, 209, 262, 256, 174, 84, 45, 23, 29], "1-1-35": [25, 22, 23, 26, 21, 50, 131, 242, 285, 243, 149, 91, 88, 91, 122, 186, 243, 325, 320, 224, 101, 41, 31, 35], "1-2-5": [14, 15, 13, 12, 17, 20, 34, 78, 95, 77, 51, 45, 38, 41, 52, 58, 74, 90, 89, 78, 34, 32, 20, 16], "1-2-15": [14, 14, 11, 10, 18, 25, 45, 90, 111, 83, 53, 47, 38, 40, 54, 68, 85, 100, 100, 83, 35, 31, 19, 17], "1-2-25": [21, 20, 17, 16, 18, 24, 69, 117, 145, 106, 71, 51, 45, 47, 63, 83, 116, 135, 137, 99, 41, 36, 18, 24], "1-2-35": [23, 22, 18, 18, 27, 33, 75, 143, 168, 147, 102, 67, 74, 70, 86, 96, 147, 178, 167, 121, 70, 35, 23, 26], "1-3-5": [13, 14, 12, 12, 13, 17, 33, 55, 58, 49, 39, 34, 37, 43, 48, 52, 59, 61, 59, 56, 34, 35, 19, 12], "1-3-15": [12, 12, 11, 11, 13, 16, 40, 61, 65, 55, 43, 37, 40, 47, 56, 63, 71, 71, 68, 59, 35, 33, 18, 12], "1-3-25": [10, 9, 9, 9, 10, 9, 52, 86, 92, 83, 63, 46, 48, 51, 60, 73, 85, 98, 93, 70, 42, 37, 19, 18], "1-3-35": [14, 13, 12, 11, 11, 12, 55, 95, 108, 104, 81, 58, 63, 67, 70, 75, 88, 111, 109, 89, 66, 35, 25, 27]}, "rep": [{"Model": "Extra Trees", "MAE": 15.898, "RMSE": 19.836, "R2": 0.933}, {"Model": "Random Forest", "MAE": 17.283, "RMSE": 22.199, "R2": 0.916}, {"Model": "Gradient Boosting", "MAE": 33.674, "RMSE": 45.633, "R2": 0.646}], "imp": [{"Feature": "hr", "Importance": 0.625}, {"Feature": "workingday", "Importance": 0.113}, {"Feature": "weathersit", "Importance": 0.103}, {"Feature": "temp", "Importance": 0.065}, {"Feature": "atemp", "Importance": 0.044}, {"Feature": "season", "Importance": 0.01}], "n": 4000, "best": "Extra Trees"};const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const pages=["Overview","Demand Lab","Model Report","Project Structure"];let cur=0;
+const hero=(t,h,p)=>`<div class="hero"><span class="pill">${t}</span><h1>${h}</h1><p>${p}</p></div>`;
+const kpi=(v,l)=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+function line(series,H=200,W=520){const all=series.flatMap(s=>s.d);const mx=Math.max(...all)*1.1;
+let o=`<svg viewBox="0 0 ${W} ${H+24}">`;for(let i=0;i<=4;i++){const y=H-i*H/4;o+=`<line x1="30" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="0" y="${y+4}" font-size="10" fill="var(--mut)">${Math.round(mx*i/4)}</text>`}
+for(let h=0;h<24;h+=3)o+=`<text x="${30+h*(W-40)/23}" y="${H+16}" font-size="10" fill="var(--mut)">${h}h</text>`;
+series.forEach(s=>{const p=s.d.map((v,i)=>`${30+i*(W-40)/23},${H-v/mx*H}`).join(" ");
+o+=`<polyline fill="none" stroke="${s.c}" stroke-width="3" stroke-linejoin="round" points="${p}"/>`;if(s.dot!=null)o+=`<circle cx="${30+s.dot*(W-40)/23}" cy="${H-s.d[s.dot]/mx*H}" r="7" fill="#c6f432" stroke="#10231e" stroke-width="2"/>`});return o+"</svg>"}
+function heat(){const mx=Math.max(...D.heat.flat());let o=`<svg viewBox="0 0 540 190">`;D.heat.forEach((r,i)=>{o+=`<text x="0" y="${i*24+17}" font-size="10" fill="var(--mut)">${days[i].slice(0,3)}</text>`;r.forEach((v,j)=>{const a=v/mx;o+=`<rect x="${34+j*21}" y="${i*24}" width="19" height="22" rx="3" fill="rgb(${Math.round(238-223*a)},${Math.round(246-185*a)},${Math.round(224-173*a)})"><title>${days[i]} ${j}:00 → ${v}</title></rect>`})});return o+"</svg>"}
+function overview(){const pk=D.hourly.indexOf(Math.max(...D.hourly));const wl={1:"Clear",2:"Mist",3:"Light rain"};const wm=Math.max(...Object.values(D.wthr));
+return hero("LIVE ANALYTICS","City Mobility Overview","How a city rides: hourly rhythm, weather impact and daily patterns.")+
+`<div class="grid k4">${kpi(D.n.toLocaleString(),"Records")}${kpi(Math.round(D.hourly.reduce((a,b)=>a+b)/24),"Avg hourly rentals")}${kpi(String(pk).padStart(2,"0")+":00","Peak hour")}${kpi(D.best,"Best model")}</div><br>
+<div class="grid k2"><div class="card"><h3>Average demand by hour</h3>${line([{d:D.work,c:"#0f3d33"},{d:D.off,c:"#2fa37f"}])}<div class="note">Dark: working day · Green: weekend/holiday</div></div>
+<div class="card"><h3>Demand by weather</h3>${Object.entries(D.wthr).filter(([k])=>k<4).map(([k,v])=>`<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>${wl[k]}</span><b>${Math.round(v)}</b></div><div class="bar" style="width:${v/wm*100}%"></div></div>`).join("")}</div></div><br>
+<div class="card"><h3>Demand heatmap: day × hour</h3><div class="scroll">${heat()}</div></div>`}
+function lab(){return hero("PREDICTION","Demand Prediction Lab","Set conditions, get an hourly estimate and the full 24-hour curve.")+
+`<div class="card"><div class="ctl"><div><label>Hour: <b id="hv">8</b></label><input type="range" id="hr" min="0" max="23" value="8"></div>
+<div><label>Temperature: <b id="tv">22</b> °C</label><input type="range" id="tc" min="5" max="35" value="22"></div>
+<div><label>Day type</label><select id="wd"><option value="1">Working day</option><option value="0">Weekend / holiday</option></select></div>
+<div><label>Weather</label><select id="w"><option value="1">Clear</option><option value="2">Mist / cloudy</option><option value="3">Light rain / snow</option></select></div></div></div><br>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="res"><div style="opacity:.7;font-size:.8rem;letter-spacing:.1em">ESTIMATED DEMAND</div><div class="n" id="rn">0</div><div style="opacity:.7;font-size:.8rem">BIKES / HOUR</div><span class="badge" id="rb"></span></div>
+<div class="card" style="grid-column:span 2;min-width:260px"><h3>Predicted demand across the day</h3><div id="rc"></div></div></div>
+<div class="note">Preview uses values precomputed from the trained ${D.best} model (interpolated). The real Streamlit app runs the model live with every slider.</div>`}
+function curve(){const wd=+document.getElementById("wd").value,w=document.getElementById("w").value,t=+document.getElementById("tc").value,h=+document.getElementById("hr").value;
+const T=[5,15,25,35];let lo=T.filter(x=>x<=t).pop()||5,hi=T.find(x=>x>=t)||35;const f=hi==lo?0:(t-lo)/(hi-lo);
+const a=D.lut[`${wd}-${w}-${lo}`],b=D.lut[`${wd}-${w}-${hi}`];const d=a.map((v,i)=>v+(b[i]-v)*f);const p=Math.round(d[h]);
+document.getElementById("hv").textContent=h;document.getElementById("tv").textContent=t;document.getElementById("rn").textContent=p;
+const L=p>=250?["High","#c6f432"]:p>=100?["Medium","#ffd166"]:["Low","#ff9b85"];const bd=document.getElementById("rb");bd.textContent=L[0]+" demand";bd.style.background=L[1];
+document.getElementById("rc").innerHTML=line([{d,c:"#2fa37f",dot:h}])}
+function report(){const mx=Math.max(...D.rep.map(r=>r.RMSE)),im=Math.max(...D.imp.map(r=>r.Importance));const b=D.rep[0];
+return hero("EVALUATION","Model Performance Report","Three regressors compared on a held-out 20% test split.")+
+`<div class="grid k4">${kpi(b.Model,"Best model")}${kpi(b.RMSE.toFixed(1),"RMSE")}${kpi(b.R2.toFixed(3),"R²")}${kpi(b.MAE.toFixed(1),"MAE")}</div><br>
+<div class="grid k2"><div class="card"><h3>RMSE (lower is better)</h3>${D.rep.map(r=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>${r.Model}</span><b>${r.RMSE.toFixed(1)}</b></div><div class="bar" style="width:${r.RMSE/mx*100}%"></div></div>`).join("")}</div>
+<div class="card"><h3>What drives demand?</h3>${D.imp.map(r=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:.85rem"><span>${r.Feature}</span><b>${r.Importance}</b></div><div class="bar" style="width:${r.Importance/im*100}%;background:#2fa37f"></div></div>`).join("")}</div></div><br>
+<div class="card scroll"><table><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>${D.rep.map(r=>`<tr><td>${r.Model}</td><td>${r.MAE}</td><td>${r.RMSE}</td><td>${r.R2}</td></tr>`).join("")}</table></div>
+<div class="note">Numbers come from synthetic demo data. Retrain on UCI hour.csv for your real exam results.</div>`}
+function tree(){return hero("STRUCTURE","Project Structure","What is inside the zip and what each file does.")+`<div class="card scroll"><div class="tree">smart_bike_rental/
+├── README.md              setup guide + list of fixes
+├── requirements.txt       pandas, numpy, scikit-learn, joblib, streamlit, plotly
+├── data/
+│   └── hour.csv           ← put the UCI dataset here
+├── models/                created by training (model, report, importances)
+├── src/
+│   ├── data_utils.py      load data, correct encodings, feature prep
+│   └── train_model.py     trains 3 models, saves best + reports
+└── dashboard/
+    └── app.py             Streamlit UI (Overview, Demand Lab, Model Report)</div></div>`}
+function render(){document.getElementById("nav").innerHTML=pages.map((p,i)=>`<button class="${i==cur?"on":""}" data-i="${i}">${p}</button>`).join("");
+document.getElementById("m").innerHTML=[overview,lab,report,tree][cur]();if(cur==1){["hr","tc","wd","w"].forEach(i=>document.getElementById(i).addEventListener("input",curve));curve()}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render()})}
+render();
+</script></body></html>
